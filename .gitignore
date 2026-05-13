@@ -1,0 +1,14 @@
+# Build artifacts
+bin/
+*.test
+*.out
+coverage.txt
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Skill workdir state (must never be committed)
+.learn/

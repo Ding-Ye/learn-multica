@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go build
+        run: go build ./...
+
+      - name: go test
+        run: go test ./... -count=1
+
+  docs-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bilingual docs heading parity
+        run: |
+          fail=0
+          for f in docs/en/*.md; do
+            base=$(basename "$f")
+            zh="docs/zh/$base"
+            if [ ! -f "$zh" ]; then
+              echo "FAIL: missing $zh"
+              fail=1
+              continue
+            fi
+            en_h=$(grep -c '^##' "$f" || true)
+            zh_h=$(grep -c '^##' "$zh" || true)
+            if [ "$en_h" != "$zh_h" ]; then
+              echo "FAIL: $base — en has $en_h ## headings, zh has $zh_h"
+              fail=1
+            fi
+          done
+          exit $fail
